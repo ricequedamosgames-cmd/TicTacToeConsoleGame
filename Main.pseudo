@@ -1,0 +1,195 @@
+
+Constant Integer NUM_COLS = 3
+Constant Integer NUM_ROWS = 3
+
+
+Module main()
+    Declare String board[9]
+    Declare String currentPlayer = "X"
+    Declare String rawInput
+    Declare Integer index
+    Declare Boolean gameOver = False
+    Declare Boolean playAgain = True
+
+    For index = 0 To 8
+        Set board[index] = ""
+    End For
+
+    Call displayBoard(board)
+
+
+    //game loop running
+
+
+    While playAgain
+
+        // Reset game variables
+        For index = 0 To 8
+            Set board[index] = ""
+        End For
+        Set currentPlayer = "X"
+        Set gameOver = False
+        Call displayBoard(board)
+
+        //this be game loop
+
+        While NOT gameOver
+
+            Display "Player ", currentPlayer, ", choose position (1-9)"
+            Input rawInput
+            Set index = normalizeInput(rawInput)
+
+            While NOT isValidMove(board, index)
+                Display "Invalid position entered. This computer will self-destruct. Enter a valid position to cancel self-destruct."
+                Input rawInput
+                
+                Set index = normalizeInput(rawInput)
+
+            End While
+
+            Set board[index] = currentPlayer
+
+            Call displayBoard(board)
+
+            //test the win condition and decide next step
+            If hasPlayerWon(board, currentPlayer) Then
+                Display "Player ", currentPlayer, " wins!"
+                Set gameOver = True
+            Else If allSpacesFilled(board) Then
+                Display "It's a draw!"
+                Set gameOver = True
+            End If
+
+            
+            If NOT gameOver Then
+                If currentPlayer == "X" Then
+                    Set currentPlayer = "O"
+                Else
+                    Set currentPlayer = "X"
+                End If
+            End If
+        End While //NOT gameOver
+
+        // end game loop
+        Set playAgain = showGameOverScreen()
+
+        Display "This computer will self-destruct."
+        
+    End While // playAgain
+
+    
+End Module   // end main
+
+Module displayBoard(String board[])
+
+    Declare Integer row, col, i
+    Declare String cell
+    
+
+
+    For row = 0 To NUM_ROWS - 1
+        For col = 0 To NUM_COLS - 1
+            Set i = row * NUM_COLS + col
+            If board[i] == "" Then
+                Set cell = i + 1
+            Else
+                Set cell = board[i]
+            End If
+
+            //neither branch should create a new line
+            Display " ", cell, " "
+            If col < NUM_COLS - 1 Then
+                Display "|" 
+            End If
+
+        End For
+
+        Display newLine
+
+        If row < NUM_ROWS - 1 Then
+            Display "---+---+---"
+        End If
+
+    End For
+End Module   // end displayBoard   
+
+
+Function Boolean isValidMove(String board[], Integer index)
+    If index < 0 OR index > 8 Then
+        Return False
+    End If
+
+    If board[index] != "" Then
+        Return False
+    End If
+
+    Return True
+End Function // end isValidMove
+
+
+
+// Checks if the given player has three in a row anywhere n the board.
+// Returns True if they won, False if not.
+
+
+
+Function Boolean hasPlayerWon(String board[], String player)
+    // The 8 ways to win, each written as three board indexes
+    Declare Integer lines[8][3] = {0,1,2}, {3,4,5}, {6,7,8},{0,3,6}, {1,4,7}, {2,5,8},{0,4,8}, {2,4,6}
+
+    Declare Integer i
+
+    // Go through each winning line
+
+    For i = 0 To 7
+        // If all three cells in this line belong to the player, they win
+        If board[lines[i][0]] == player AND
+           board[lines[i][1]] == player AND
+           board[lines[i][2]] == player Then
+            Return True
+        End If
+    End For
+
+    // No line was all the player's, so no win
+    Return False
+End Function   // end hasPlayerWon
+
+
+Function Boolean allSpacesFilled(String board[])
+    Declare Integer i
+    For i = 0 To 8
+        If board[i] == "" Then
+            Return False
+        End If
+    End For
+    Return True
+End Function // allSpacesFilled
+
+
+// What this function checks or returns
+Function Integer normalizeInput(String rawInput)
+    Declare Integer pos
+    Declare Integer i
+    If isInteger(rawInput) Then
+        Set pos = stringToInteger(rawInput)
+    Else
+        Set pos = 0 // isValidMove will reject it
+    End If
+
+    Set i = pos - 1
+    Return i
+End Function   // normalizeInpuString
+
+Module Boolean showGameOverScreen()
+    Declare String playerInput
+    Display "Want to play again?"
+    Input playerInput
+    if(playerInput == "Y") Then
+        Return True
+    End If
+
+    Return False
+    
+End Module   // end showGameOverScreen
+
+
